@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Maize Classifier ({{ model_name }})</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: #11182a;
+        --text: #e6edf3;
+        --muted: #9fb0c3;
+        --accent: #3b82f6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, sans-serif;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid #1e2a44;
+        border-radius: 14px;
+        padding: 20px;
+      }
+      h1 {
+        margin: 0 0 12px 0;
+        font-weight: 700;
+      }
+      p.muted {
+        color: var(--muted);
+        margin: 0 0 16px 0;
+      }
+      input[type="file"] {
+        padding: 10px;
+        background: #0d1528;
+        border: 1px solid #223154;
+        border-radius: 10px;
+        color: var(--text);
+        width: 100%;
+      }
+      button {
+        margin-top: 12px;
+        background: var(--accent);
+        border: none;
+        color: white;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 820px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      img.preview {
+        max-width: 100%;
+        border-radius: 10px;
+        border: 1px solid #1e2a44;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #1e2a44;
+        padding: 8px 10px;
+        text-align: left;
+      }
+      a {
+        color: #8ab4ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>🌽 Maize Leaf Classifier</h1>
+        <p class="muted">Model: <strong>{{ model_name }}</strong></p>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="file" name="image" accept="image/*" required />
+          <button type="submit">Predict</button>
+        </form>
+      </div>
+
+      {% if uploaded_name %}
+      <div class="grid" style="margin-top: 18px">
+        <div class="card">
+          <h2 style="margin-top: 0">Result</h2>
+          <p>File: <code>{{ uploaded_name }}</code></p>
+          <p>
+            <strong>Prediction:</strong> {{ pred_label }} &nbsp;|&nbsp;
+            <strong>Confidence:</strong> {{ pred_conf }}
+          </p>
+          <p><a href="{{ excel_url }}">📄 Download Excel result</a></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Probability</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cname, p in probs %}
+              <tr>
+                <td>{{ cname }}</td>
+                <td>{{ p|floatformat:4 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 style="margin-top: 0">Preview</h2>
+          <img class="preview" src="{{ image_url }}" alt="uploaded image" />
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>
